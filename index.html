@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Producción</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>Control de Producción</h1>
+  <p>Registra la producción del operario, calcula el costo total y determina su rendimiento.</p>
+
+  <button id="btnRegistrar">Registrar Producción</button>
+
+
+  <div id="resultado"></div>
+
+  <script>
+    
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("btnRegistrar").addEventListener("click", registrarProduccion);
+    });
+
+    function registrarProduccion() {
+     
+      let nombre = prompt("Ingrese el nombre del operario:");
+      if (!nombre) return alert("Debe ingresar un nombre.");
+
+      let tipo = prompt("Ingrese el tipo de producto (A, B o C):");
+      if (!tipo) return alert("Debe ingresar un tipo de producto.");
+      tipo = tipo.toUpperCase();
+
+      
+      let costoUnitario;
+      switch (tipo) {
+        case "A": costoUnitario = 5000; break;
+        case "B": costoUnitario = 7000; break;
+        case "C": costoUnitario = 10000; break;
+        default: costoUnitario = 0; alert("Tipo inválido, se asignará 0.");
+      }
+
+     
+      let produccion = [];
+      let continuar = "si";
+      while (continuar === "si") {
+        let piezas = parseInt(prompt("Ingrese las piezas producidas hoy:"), 10);
+        if (!isNaN(piezas)) {
+          produccion.push(piezas);
+        }
+        continuar = prompt("¿Desea registrar otro día? (si/no)").toLowerCase();
+      }
+
+      // Cálculos totales
+      let total = produccion.reduce((a, b) => a + b, 0);
+      let costoTotal = total * costoUnitario;
+
+      
+      let rendimiento, clase;
+      if (total < 50) {
+        rendimiento = "Bajo rendimiento";
+        clase = "bajo";
+      } else if (total <= 100) {
+        rendimiento = "Rendimiento aceptable";
+        clase = "aceptable";
+      } else {
+        rendimiento = "Rendimiento excelente";
+        clase = "excelente";
+      }
+
+     
+      let html = `
+        <div class="contenedor">
+          <h3>Resumen del Operario</h3>
+          <table>
+            <tr><th>Operario</th><td>${nombre}</td></tr>
+            <tr><th>Producto</th><td>${tipo}</td></tr>
+            <tr><th>Costo unitario</th><td>$${costoUnitario.toLocaleString()}</td></tr>
+            <tr><th>Total de piezas</th><td>${total}</td></tr>
+            <tr><th>Costo total</th><td>$${costoTotal.toLocaleString()}</td></tr>
+            <tr><th>Rendimiento</th><td class="${clase}">${rendimiento}</td></tr>
+          </table>
+          <div class="dias">
+            <h4>Producción por día</h4>
+            ${produccion.map((valor, i) => `<p>Día ${i + 1}: ${valor} piezas</p>`).join("")}
+          </div>
+        </div>
+      `;
+
+     
+      const contenedor = document.getElementById("resultado");
+      contenedor.innerHTML = html;
+      contenedor.scrollIntoView({ behavior: "smooth" });
+    }
+  </script>
+
+</body>
+</html>
